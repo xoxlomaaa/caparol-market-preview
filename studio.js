@@ -267,6 +267,7 @@
       if(image.status==='fulfilled') {
         draw(canvas.getContext('2d',{alpha:false}),profile,image.value,settings,texture);
         initial.hidden=true;
+        canvas.setAttribute('aria-hidden','true');
         canvas.hidden=false;
       }
     }

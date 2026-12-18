@@ -15,7 +15,10 @@ function prepareSlide(index) {
   slide.classList.add('loaded');
   const images = [...slide.querySelectorAll('[data-src]')];
   for (const img of images) {
-    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    if (img.dataset.srcset) {
+      img.sizes = img.dataset.sizes;
+      img.srcset = img.dataset.srcset;
+    }
     img.src = img.dataset.src;
   }
   const ready = Promise.allSettled(images.map(img => img.decode()));

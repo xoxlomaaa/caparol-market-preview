@@ -64,7 +64,7 @@
         <form class="search" action="https://caparol-market.ru/catalog/" method="get" role="search">
           <label class="sr-only" for="search">Поиск по каталогу</label>
           <input type="hidden" name="type" value="catalog">
-          <input id="search" name="q" type="search" autocomplete="off" placeholder="Найти в каталоге" aria-controls="results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+          <input id="search" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Найти в каталоге" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list">
           <button type="submit" aria-label="Найти"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
           <div class="results" id="results" role="listbox" aria-label="Подсказки" hidden></div>
         </form>
@@ -88,13 +88,14 @@
     </div>
   </header>
   <main id="main" tabindex="-1">
+    <h1 class="sr-only">Краски и декоративные покрытия Caparol</h1>
     <section class="showcase" aria-label="Интерьеры и фасады Caparol" aria-roledescription="Карусель" data-showcase>
       <div class="showcase__stage" data-stage>
         <article class="hero hero--living" id="slide-living" data-slide>
           <div class="hero__photo"><img src="assets/hero-1.webp" srcset="assets/hero-1-small.webp 800w, assets/hero-1.webp 1536w" sizes="(max-width:700px) 100vw, 58vw" alt="Гостиная с оливковой стеной, арочным проёмом и светлым диваном" fetchpriority="high" width="1536" height="1024"></div>
           <div class="hero__copy">
             <a class="hero__name" href="https://caparol-market.ru/catalog/detail/kraska-caparol-capasilan-kaparol-kapasilan/">CapaSilan</a>
-            <h1>Краски Caparol<br>в интерьере</h1>
+            <h2>Краски Caparol<br>в интерьере</h2>
             <p><span class="hero__caption-full">У больших окон особенно хорошо видно, как легла краска. Глубокоматовая CapaSilan даёт мягкий, ровный цвет без ярких бликов.</span><span class="hero__caption-compact">Глубокоматовая краска без бликов.</span></p>
             <div class="hero__actions">
               <a class="button button--light" href="#studio" data-texture-link="matte">Примерить цвет</a>
@@ -103,7 +104,7 @@
           </div>
         </article>
         <article class="hero hero--accent" id="slide-accent" data-slide inert aria-hidden="true">
-          <div class="hero__photo"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/hero-2.webp" data-srcset="assets/hero-2-800.webp 800w, assets/hero-2.webp 1536w" sizes="(max-width:700px) 100vw, 58vw" alt="Стена столовой с мягким медным блеском" width="1536" height="1024"></div>
+          <div class="hero__photo"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/hero-2.webp" data-srcset="assets/hero-2-800.webp 800w, assets/hero-2.webp 1536w" data-sizes="(max-width:700px) 100vw, 58vw" alt="Стена столовой с мягким медным блеском" width="1536" height="1024"></div>
           <div class="hero__copy">
             <a class="hero__name" href="https://caparol-market.ru/catalog/dekorativnye-pokrytiya/">Metallocryl Interior</a>
             <h2>Сияние<br>металла</h2>
@@ -115,7 +116,7 @@
           </div>
         </article>
         <article class="hero hero--stone" id="slide-stone" data-slide inert aria-hidden="true">
-          <div class="hero__photo"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/hero-3.webp" data-srcset="assets/hero-3-800.webp 800w, assets/hero-3.webp 1536w" sizes="(max-width:700px) 100vw, 58vw" alt="Интерьер с декоративным покрытием под травертин" width="1536" height="1024"></div>
+          <div class="hero__photo"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/hero-3.webp" data-srcset="assets/hero-3-800.webp 800w, assets/hero-3.webp 1536w" data-sizes="(max-width:700px) 100vw, 58vw" alt="Интерьер с декоративным покрытием под травертин" width="1536" height="1024"></div>
           <div class="hero__copy">
             <a class="hero__name" href="https://caparol-market.ru/catalog/dekorativnye-pokrytiya/">Calcino Romantico</a>
             <h2>Эффект<br>травертина</h2>
@@ -127,7 +128,7 @@
           </div>
         </article>
         <article class="hero hero--facade" id="slide-facade" data-slide inert aria-hidden="true">
-          <div class="hero__photo"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/hero-4.webp" data-srcset="assets/hero-4-800.webp 800w, assets/hero-4.webp 1536w" sizes="(max-width:700px) 100vw, 58vw" alt="Фасад со светлой штукатуркой и деревянной обшивкой в Дельбрюке" width="1500" height="1000"></div>
+          <div class="hero__photo"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/hero-4.webp" data-srcset="assets/hero-4-800.webp 800w, assets/hero-4.webp 1536w" data-sizes="(max-width:700px) 100vw, 58vw" alt="Фасад со светлой штукатуркой и деревянной обшивкой в Дельбрюке" width="1500" height="1000"></div>
           <div class="hero__copy">
             <a class="hero__name" href="https://caparol-market.ru/catalog/detail/caparol-capadur-greywood-lazur/">Capadur GreyWood</a>
             <h2>Дерево<br>на фасаде</h2>
@@ -172,19 +173,19 @@
             <legend class="sr-only">Выберите комнату</legend>
               <label>
                 <input class="sr-only" type="radio" name="room" value="living" data-room-name="Гостиная" checked>
-                <span><img src="assets/studio-initial-living.webp" width="216" height="144" alt="" loading="lazy" decoding="async"><canvas width="216" height="144" aria-hidden="true" hidden></canvas>Гостиная</span>
+                <span><img src="assets/studio-initial-living.webp" width="216" height="144" alt="" loading="lazy" decoding="async"><canvas width="216" height="144" hidden></canvas>Гостиная</span>
               </label>
               <label>
                 <input class="sr-only" type="radio" name="room" value="bedroom" data-room-name="Спальня">
-                <span><img src="assets/studio-initial-bedroom.webp" width="216" height="144" alt="" loading="lazy" decoding="async"><canvas width="216" height="144" aria-hidden="true" hidden></canvas>Спальня</span>
+                <span><img src="assets/studio-initial-bedroom.webp" width="216" height="144" alt="" loading="lazy" decoding="async"><canvas width="216" height="144" hidden></canvas>Спальня</span>
               </label>
               <label>
                 <input class="sr-only" type="radio" name="room" value="kitchen" data-room-name="Кухня">
-                <span><img src="assets/studio-initial-kitchen.webp" width="216" height="144" alt="" loading="lazy" decoding="async"><canvas width="216" height="144" aria-hidden="true" hidden></canvas>Кухня</span>
+                <span><img src="assets/studio-initial-kitchen.webp" width="216" height="144" alt="" loading="lazy" decoding="async"><canvas width="216" height="144" hidden></canvas>Кухня</span>
               </label>
               <label>
                 <input class="sr-only" type="radio" name="room" value="kids" data-room-name="Детская">
-                <span><img src="assets/studio-initial-kids.webp" width="216" height="144" alt="" loading="lazy" decoding="async"><canvas width="216" height="144" aria-hidden="true" hidden></canvas>Детская</span>
+                <span><img src="assets/studio-initial-kids.webp" width="216" height="144" alt="" loading="lazy" decoding="async"><canvas width="216" height="144" hidden></canvas>Детская</span>
               </label>
           </fieldset>
           <div class="studio-name">
