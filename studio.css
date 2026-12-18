@@ -41,7 +41,7 @@
 .finishes { display:grid; grid-template-columns:1fr 1fr; gap:9px }
 .finishes span { border-radius:14px; background:white; display:flex; gap:10px; align-items:center; padding:9px 11px; font-weight:520; font-size:15px; transition:box-shadow .24s; box-shadow:inset 0 0 0 1px var(--line) }
 .finishes input:checked+span { box-shadow:inset 0 0 0 2px var(--accent); color:var(--accent) }
-.finishes i { display:block; height:32px; width:32px; border-radius:8px; background-color:var(--tone); background-size:cover; transition:background-color .32s; overflow:hidden; box-shadow:inset 0 0 0 1px #0001 }
+.finishes i { display:block; height:32px; width:32px; border-radius:8px; background-color:var(--tone,#56766f); background-size:cover; transition:background-color .32s; overflow:hidden; box-shadow:inset 0 0 0 1px #0001 }
 .fx-gloss { background-image:linear-gradient(124deg,transparent 28%,#fffb 44%,#fff2 45%,#fff8 53%,transparent 58%) }
 .fx-stone { background-image:url("assets/grain-3-chip.webp"); background-size:160px!important; background-blend-mode:hard-light }
 .fx-metal { background-image:radial-gradient(ellipse at 30% 28%,#fff8,transparent 74%),url("assets/metallocryl-chip.webp"); background-size:cover,80px auto; background-blend-mode:normal,luminosity }
@@ -137,7 +137,7 @@
   .studio .tones { width:100%; max-width:400px }
   .studio-tools .studio-name, .studio .finishes, .studio .room-options, .studio-request { width:100%; max-width:400px }
   .studio .room-options { gap:11px }
-  .room-options canvas { border-radius:8px }
+  .room-options :is(canvas,img):not([hidden]) { border-radius:8px }
   .room-options span { font-size:clamp(11px,3vw,14px) }
   .studio-toolbar { inset:auto 12px 12px }
   .lights span { padding:0 11px; min-height:34px; font-size:13px; gap:5px }

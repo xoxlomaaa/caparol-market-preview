@@ -93,6 +93,10 @@
   const initialImage = scene.querySelector('img');
   const [base, fade] = scene.querySelectorAll('canvas');
   const W = base.width, H = base.height;
+  const colorName = find('[data-color-name]');
+  const sceneError = find('.studio-error');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let renderedRoom = rooms.living;
 
   const cache = new Map();
   function photo(name) {
@@ -254,7 +258,8 @@
     initial:label.querySelector('img'),
     canvas:label.querySelector('canvas')
   }));
-  let lastSamples='';
+  // Стартовые миниатюры уже содержат выбранный по умолчанию цвет, свет и фактуру.
+  let lastSamples=find('[name=lighting][checked]').value + find('[name=texture][checked]').value + find('[name=shade][checked]').dataset.rgb;
   async function updateSamples(settings,texture) {
     const key=settings.light+settings.effect+settings.rgb;
     if(key===lastSamples) return;
@@ -334,25 +339,30 @@
   async function paint() {
     const token=++version;
     const color=find('[name=shade]:checked');
-    const effect=find('[name=texture]:checked').value;
-    const light=find('[name=lighting]:checked').value;
+    const textureChoice=find('[name=texture]:checked');
+    const lightChoice=find('[name=lighting]:checked');
     const roomChoice=find('[name=room]:checked');
     const profile=rooms[roomChoice.value];
+    const effect=textureChoice.value, light=lightChoice.value;
     const settings={effect,light,night:light==='night',rgb:color.dataset.rgb};
-    find('[data-color-name]').textContent=color.value;
-    studio.style.setProperty('--tone',settings.rgb);
-    if (base.hidden && roomChoice.defaultChecked && color.defaultChecked &&
-        find('[name=lighting]:checked').defaultChecked && find('[name=texture]:checked').defaultChecked) return;
+    if (colorName.textContent!==color.value) {
+      colorName.textContent=color.value;
+      studio.style.setProperty('--tone',settings.rgb);
+    }
+    if (!sceneError.hidden) sceneError.hidden=true;
+    if (base.hidden && roomChoice.defaultChecked && color.defaultChecked && lightChoice.defaultChecked && textureChoice.defaultChecked) {
+      if (scene.getAttribute('aria-busy')==='true') scene.setAttribute('aria-busy','false');
+      return;
+    }
     const texture=surfaces[effect] && wallRelief(effect);
     const image=photo(profile.files+'-'+light);
     scene.setAttribute('aria-busy','true');
-    const error=find('.studio-error');
-    error.hidden=true;
     try {
       const [room,map]=await Promise.all([image,texture]);
       if(token!==version) return;
       const previous=base.hidden ? initialImage : base;
-      const crossfade=(!base.hidden || initialImage.naturalWidth) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const crossfade=profile===renderedRoom && (!base.hidden || initialImage.naturalWidth) && !reducedMotion.matches;
+      fade.getAnimations().forEach(animation=>animation.cancel());
       if(crossfade) {
         fade.getContext('2d',{alpha:false}).drawImage(previous,0,0,W,H);
         fade.style.objectPosition=previous.style.objectPosition;
@@ -361,18 +371,18 @@
       draw(base.getContext('2d',{alpha:false}),profile,room,settings,map);
       initialImage.hidden=true;
       base.hidden=false;
+      renderedRoom=profile;
       updateSamples(settings,map);
       scene.setAttribute('aria-label',`${roomChoice.dataset.roomName}. Цвет стены ${color.value}. ${effects[effect]}. ${settings.night?'Свет лампы 3000 К':'Дневной свет'}`);
-      fade.getAnimations().forEach(a=>a.cancel());
       if(crossfade)
         fade.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out'});
     } catch {
-      if(token===version) error.hidden=false;
+      if(token===version) sceneError.hidden=false;
     } finally {
       if(token===version) scene.setAttribute('aria-busy','false');
     }
   }
-  find('.studio-error button').addEventListener('click',paint);
+  sceneError.querySelector('button').addEventListener('click',paint);
   studio.addEventListener('change',paint);
   window.addEventListener('pageshow',paint);
   document.addEventListener('click',event=>{
