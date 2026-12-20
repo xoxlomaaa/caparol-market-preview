@@ -27,14 +27,15 @@
   --gap:clamp(14px,1.45vw,24px);
 }
 * {box-sizing:border-box}
-html {scroll-behavior:smooth;scroll-padding-block-start:18px}
+html {scroll-behavior:smooth;scroll-padding-block-start:18px;-webkit-tap-highlight-color:transparent}
+html[data-touch-input] {--focus-width:0px}
+html[data-touch-input]:focus,html[data-touch-input] :focus {outline:0}
 body {margin:0;color:var(--ink);background:#fff;font:400 16px/1.5 Onest,Arial,sans-serif}
 a {color:inherit;text-decoration:none}
 img:not([hidden]) {display:block;max-width:100%}
 button,input {color:inherit;font:inherit}
 button {cursor:pointer;background:none;border:0;padding:0}
 h1,h2,h3,p,figure,blockquote {margin:0}
-a,button,input,summary {-webkit-tap-highlight-color:transparent}
 a,button {transition:color .22s,background-color .22s,box-shadow .22s,transform .35s var(--ease)}
 a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {outline:var(--focus-width) solid var(--accent);outline-offset:3px}
 .wrap {width:calc(100% - var(--gutter) * 2);margin-inline:auto}

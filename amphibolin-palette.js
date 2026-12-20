@@ -72,11 +72,22 @@ export function mountShadePicker(host, { choose, changeBase, pageSize = 8 }) {
   const previous = host.querySelector('[data-colour-prev]');
   const next = host.querySelector('[data-colour-next]');
   const pagination = host.querySelector('[data-colour-page]');
+  const sheetBody = host.closest('.amp-colour-dialog-body');
+  const mobile = matchMedia('(max-width: 850px), (pointer: coarse) and (max-width: 1024px) and (max-height: 500px)');
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'amp-colour-more';
+  more.textContent = 'Ещё оттенки';
   let base = '1';
   let system = '3D-System';
   let family = 'all';
   let page = 0;
   let active;
+  let matches = [];
+  let shown = 0;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && document.activeElement !== more) appendMobileBatch();
+  }, { root: sheetBody || grid, rootMargin: sheetBody ? '0px 0px 100px 0px' : '0px 80px 0px 0px' });
 
   for (const [value, [label, colour]] of families) {
     const filter = document.createElement('button');
@@ -96,18 +107,9 @@ export function mountShadePicker(host, { choose, changeBase, pageSize = 8 }) {
     ));
   }
 
-  function markActive() {
-    for (const button of grid.querySelectorAll('[data-colour-name]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.colourName === active));
-    }
-  }
-
-  function render() {
-    const matches = hits();
-    const pages = Math.max(1, Math.ceil(matches.length / pageSize));
-    page = Math.min(page, pages - 1);
-    grid.replaceChildren();
-    for (const item of matches.slice(page * pageSize, (page + 1) * pageSize)) {
+  function appendColours(items) {
+    const fragment = document.createDocumentFragment();
+    for (const item of items) {
       const button = document.createElement('button');
       const sample = document.createElement('span');
       const label = document.createElement('span');
@@ -116,19 +118,49 @@ export function mountShadePicker(host, { choose, changeBase, pageSize = 8 }) {
       button.dataset.colourName = item.name;
       button.title = item.name;
       button.setAttribute('aria-label', item.name);
+      button.setAttribute('aria-pressed', String(item.name === active));
       sample.className = 'amp-colour-sample';
       sample.setAttribute('aria-hidden', 'true');
       sample.style.setProperty('--colour-sample', item.rgb);
       label.textContent = item.name.slice(item.name.indexOf(' ') + 1);
       button.append(sample, label);
-      button.addEventListener('click', () => {
-        active = item.name;
-        markActive();
-        choose(item);
-      });
-      grid.append(button);
+      fragment.append(button);
     }
-    markActive();
+    const first = fragment.firstElementChild;
+    grid.append(fragment);
+    return first;
+  }
+
+  function appendMobileBatch({ focus = false } = {}) {
+    if (!mobile.matches || shown >= matches.length) return;
+    observer.unobserve(more);
+    more.remove();
+    const end = Math.min(shown + pageSize * 2, matches.length);
+    const first = appendColours(matches.slice(shown, end));
+    shown = end;
+    if (shown < matches.length) {
+      grid.append(more);
+      observer.observe(more);
+    }
+    if (focus) first?.focus({ preventScroll: true });
+  }
+
+  function render() {
+    matches = hits();
+    observer.unobserve(more);
+    grid.replaceChildren();
+    const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+    page = Math.min(page, pages - 1);
+    if (mobile.matches) {
+      host.dataset.mobileScroll = sheetBody ? 'sheet' : 'inline';
+      shown = 0;
+      appendMobileBatch();
+      if (sheetBody) sheetBody.scrollTop = 0;
+      else grid.scrollLeft = 0;
+    } else {
+      delete host.dataset.mobileScroll;
+      appendColours(matches.slice(page * pageSize, (page + 1) * pageSize));
+    }
     bases.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.colourBase === base)));
     systems.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.colourSystem === system)));
     for (const filter of toneFilters.children) filter.setAttribute('aria-pressed', String(filter.dataset.tone === family));
@@ -144,6 +176,16 @@ export function mountShadePicker(host, { choose, changeBase, pageSize = 8 }) {
   }
 
   function resetPage() { page = 0; render(); }
+  grid.addEventListener('click', event => {
+    const button = event.target.closest('[data-colour-name]');
+    if (!button) return;
+    grid.querySelector('[data-colour-name][aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+    active = button.dataset.colourName;
+    button.setAttribute('aria-pressed', 'true');
+    choose(colours.get(active));
+  });
+  more.addEventListener('click', () => appendMobileBatch({ focus: true }));
+  mobile.addEventListener('change', render);
   search.addEventListener('input', resetPage);
   search.addEventListener('keydown', event => {
     if (event.key !== 'Enter') return;

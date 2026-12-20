@@ -1,4 +1,4 @@
-import { findShade, mountShadePicker, suggestedBase } from './amphibolin-palette.js';
+import { findShade, mountShadePicker, suggestedBase } from './amphibolin-palette.js?v=2';
 
 const buy = document.querySelector('[data-amp-buy]');
 function readDiscount(element) {
@@ -597,6 +597,24 @@ async function showPhoto(index, animate) {
 for (const [index, button] of views.entries()) button.addEventListener('click', event => showPhoto(index, event.detail > 0));
 previousPhoto.addEventListener('click', event => showPhoto(requestedPhoto - 1, event.detail > 0));
 nextPhoto.addEventListener('click', event => showPhoto(requestedPhoto + 1, event.detail > 0));
+let galleryTouch;
+photo.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch' && event.isPrimary) {
+    galleryTouch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+}, { passive: true });
+photo.addEventListener('pointerup', event => {
+  if (event.pointerId !== galleryTouch?.id) return;
+  const horizontal = event.clientX - galleryTouch.x;
+  const vertical = event.clientY - galleryTouch.y;
+  galleryTouch = null;
+  if (Math.abs(horizontal) >= 44 && Math.abs(horizontal) > Math.abs(vertical) * 1.4) {
+    showPhoto(requestedPhoto + (horizontal < 0 ? 1 : -1), true);
+  }
+}, { passive: true });
+photo.addEventListener('pointercancel', event => {
+  if (event.pointerId === galleryTouch?.id) galleryTouch = null;
+});
 document.querySelector('.amp-gallery-strip').addEventListener('keydown', event => {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();

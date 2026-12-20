@@ -1,3 +1,12 @@
+const documentRoot = document.documentElement;
+documentRoot.toggleAttribute('data-touch-input', matchMedia('(pointer: coarse)').matches);
+document.addEventListener('pointerdown', event => {
+  documentRoot.toggleAttribute('data-touch-input', event.pointerType === 'touch' || event.pointerType === 'pen');
+}, { capture: true, passive: true });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Tab' || event.key.startsWith('Arrow')) documentRoot.removeAttribute('data-touch-input');
+}, true);
+
 function initShowcase(gallery) {
   const controls = gallery.querySelector('[data-controls]');
   const stage = gallery.querySelector('[data-stage]');
