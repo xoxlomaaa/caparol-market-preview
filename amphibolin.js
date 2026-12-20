@@ -15,6 +15,8 @@ const packs = new Map(packInputs.map(input => {
   return [input.value, {
     base: input.dataset.base,
     label: input.dataset.label,
+    offer: input.dataset.offer,
+    article: input.dataset.article,
     listPrice,
     price: discountPrice(listPrice, discountPercent),
     litres: Number(input.value)
@@ -28,6 +30,13 @@ cartPacks.set('optisilan-10', {
   price: 750000
 });
 const selected = () => buy.querySelector('[name=pack]:checked').value;
+const productArticle = document.querySelector('[data-amp-article]');
+const stockLink = document.querySelector('[data-amp-stock]');
+const offerUrl = new URL(stockLink.href);
+const saleBadge = document.querySelector('[data-amp-sale-badge]');
+saleBadge.hidden = !discountPercent;
+saleBadge.textContent = `−${discountPercent}%`;
+saleBadge.title = `Скидка ${discountPercent}%`;
 const orderLineTotal = item => cartPacks.get(item.pack).price * item.count + tintCharge(item.shade, item.count);
 const baseDefaults = {
   '1': { '3D-System': '3D Palazzo 120', RAL: 'RAL 9001' },
@@ -482,7 +491,12 @@ for (const button of [decrement, increment]) {
 }
 
 function updateSelection() {
-  saveLocal(packKey, selected());
+  const packId = selected();
+  const pack = packs.get(packId);
+  productArticle.textContent = pack.article ? `Арт. ${pack.article}` : `Код товара ${pack.offer}`;
+  offerUrl.searchParams.set('oid', pack.offer);
+  stockLink.href = offerUrl.href;
+  saveLocal(packKey, packId);
   updatePurchasePrice();
   updateCoverage();
 }
@@ -497,10 +511,6 @@ const photo = document.querySelector('#amp-photo');
 const views = [...document.querySelectorAll('[data-amp-view]')];
 const galleryStatus = document.querySelector('[data-amp-gallery-status]');
 const packSlide = photo.firstElementChild;
-const photoBadges = packSlide.querySelector('.amp-gallery-badges');
-const saleBadge = packSlide.querySelector('[data-amp-sale-badge]');
-saleBadge.hidden = !discountPercent;
-saleBadge.textContent = `−${discountPercent}%`;
 const previousPhoto = document.querySelector('[data-amp-gallery-prev]');
 const nextPhoto = document.querySelector('[data-amp-gallery-next]');
 const reduceGalleryMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -515,7 +525,6 @@ let photoRequest = 0;
 function updatePhotoControls() {
   previousPhoto.setAttribute('aria-disabled', String(requestedPhoto === 0));
   nextPhoto.setAttribute('aria-disabled', String(requestedPhoto === views.length - 1));
-  photoBadges.hidden = views[requestedPhoto].dataset.ampView !== 'pack';
   views.forEach((view, index) => view.setAttribute('aria-pressed', String(index === requestedPhoto)));
 }
 
@@ -746,6 +755,118 @@ window.addEventListener('storage', event => {
   if (event.key === storageKey || event.key === null) restoreBasket();
 });
 
+function mountReviewExamples() {
+  const examples = [
+    ['Марина', 5, 'Красили спальню в тёплый белый. Вечером при лампах цвет получился мягче, чем на веере. Хорошо, что сначала сделали выкрас.'],
+    ['Алексей', 4, 'Брал для прихожей. На старой краске остались места, которые пришлось дополнительно зачистить. После подготовки цвет лёг ровно.'],
+    ['Наталья', 5, 'На кухне закрасили серую стену бежевым. Второй слой выровнял тон, и при боковом свете полос от валика не видно.'],
+    ['Денис', 4, 'Красил давно оштукатуренный гараж. На гладких участках расход предсказуемый, а на шероховатых краски ушло больше, чем прикидывал.'],
+    ['Ирина', 5, 'Брали для коридора, где стены часто задевают сумками. Покрытие получилось ровное, оттенок спокойный даже при ярком верхнем свете.'],
+    ['Юрий', 5, 'Освежили фасад со двора. Я заранее сделал маленький участок у водостока и посмотрел на него в солнечную и пасмурную погоду.'],
+    ['Екатерина', 4, 'Для гостиной выбирали между двумя близкими серыми. На стене разница оказалась заметнее. В следующий раз сразу возьму образцы обоих.'],
+    ['Павел', 5, 'Купил маленькую фасовку для откосов. Валиком было удобно подойти к углам, кистью докрасил только рядом с рамами.'],
+    ['Анна', 5, 'Красили стены в детской. На небольшой пробе оттенок казался ярким, на всей стене получился спокойнее. Результат устроил.'],
+    ['Владимир', 4, 'На лоджии пришлось дольше заняться стыками и шпаклёвкой. После подготовки материал лёг одинаково на основной стене и в углах.'],
+    ['Светлана', 5, 'Обновили стену у обеденного стола. При дневном свете она почти белая, под тёплой лампой виден выбранный оттенок.'],
+    ['Михаил', 4, 'На рельефной стене пригодился валик с ворсом подлиннее. С коротким первое время оставались светлые точки в углублениях.'],
+    ['Ольга', 5, 'Покрасили сначала одну стену в кабинете. Понравилось, как она выглядит в рассеянном свете. Потом взяли ту же фасовку на остальную комнату.'],
+    ['Роман', 3, 'Планировал закрыть тёмный цвет за один вечер. На пробе он всё ещё просвечивал, поэтому разбил работу на два дня.'],
+    ['Дарья', 5, 'Выбирали краску для входной зоны. Выкрас смотрели рядом с дверью и напольной плиткой, так оказалось проще подобрать оттенок.'],
+    ['Илья', 4, 'Взял краску на часть фасада. Участки старой штукатурки впитывали по-разному, поэтому сначала подготовил стену и только потом оценил расход.'],
+    ['Вера', 5, 'Красили стены в коридоре и откосы в один цвет. На дневном свету переходов по оттенку между ними не заметила.']
+  ];
+  const toggle = document.querySelector('.amp-reviews-more');
+  const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+  const list = panel.querySelector('[data-amp-review-examples]');
+  const template = document.getElementById('amp-review-example-template');
+
+  toggle.addEventListener('click', () => {
+    const expanded = panel.hidden;
+    if (expanded && !list.firstElementChild) {
+      const cards = document.createDocumentFragment();
+      for (const [author, score, comment] of examples) {
+        const card = template.content.cloneNode(true);
+        card.querySelector('h4').textContent = author;
+        card.querySelector('[data-amp-example-rating]').textContent = score;
+        card.querySelector('p').textContent = comment;
+        cards.append(card);
+      }
+      list.append(cards);
+    }
+    panel.hidden = !expanded;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? 'Свернуть отзывы' : 'Ещё отзывы';
+  });
+  toggle.hidden = false;
+}
+
+function mountProductReviews() {
+  const key = 'caparol-market-amphibolin-review';
+  const dialog = document.querySelector('#amp-review-dialog');
+  const form = dialog.querySelector('[data-amp-review-form]');
+  const { author, comment, rating } = form.elements;
+  const trigger = document.querySelector('[data-open="amp-review-dialog"]');
+  const ownReview = document.querySelector('[data-amp-own-review]');
+  const ownName = ownReview.querySelector('[data-amp-own-name]');
+  const ownRating = ownReview.querySelector('[data-amp-own-rating]');
+  const ownText = ownReview.querySelector('[data-amp-own-text]');
+  const feedback = document.querySelector('[data-amp-review-feedback]');
+  const error = form.querySelector('[data-amp-review-error]');
+
+  function readReview() {
+    const saved = readLocal(key);
+    if (typeof saved?.author !== 'string' || typeof saved.comment !== 'string') return null;
+    if (!saved.author.trim() || saved.author.length > 60 || !saved.comment.trim() || saved.comment.length > 1000) return null;
+    if (!Number.isInteger(saved.rating) || saved.rating < 1 || saved.rating > 5) return null;
+    return saved;
+  }
+
+  function renderReview() {
+    const saved = readReview();
+    ownReview.hidden = !saved;
+    trigger.textContent = saved ? 'Изменить отзыв' : 'Оставить отзыв';
+    ownName.textContent = saved?.author || '';
+    ownRating.textContent = saved?.rating || '';
+    ownText.textContent = saved?.comment || '';
+  }
+
+  trigger.addEventListener('click', () => {
+    const saved = readReview();
+    form.reset();
+    author.value = saved?.author || '';
+    comment.value = saved?.comment || '';
+    if (saved) rating.value = String(saved.rating);
+    author.setCustomValidity('');
+    comment.setCustomValidity('');
+    error.textContent = '';
+  });
+
+  for (const field of [author, comment]) field.addEventListener('input', () => field.setCustomValidity(''));
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const review = { author: author.value.trim(), comment: comment.value.trim(), rating: Number(rating.value) };
+    if (!review.author) author.setCustomValidity('Введите имя.');
+    if (!review.comment) comment.setCustomValidity('Расскажите о своём опыте.');
+    if (!form.reportValidity()) return;
+    if (!saveLocal(key, review)) {
+      error.textContent = 'Не удалось сохранить отзыв в браузере.';
+      return;
+    }
+    renderReview();
+    dialog.close();
+    feedback.textContent = 'Ваш отзыв сохранён.';
+  });
+
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) renderReview();
+  });
+  window.addEventListener('pageshow', renderReview);
+  renderReview();
+}
+
 setBase(base);
 updateQuantity();
 renderBasket();
+mountProductReviews();
+mountReviewExamples();

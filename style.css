@@ -17,6 +17,7 @@
   --muted:#646269;
   --line:#e6e4e6;
   --accent:#990066;
+  --rating-star:#c37408;
   --selection-width:1.5px;
   --focus-width:2px;
   --warm:#f6f5f4;
@@ -187,8 +188,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {
 .task:hover img {transform:scale(1.055)}
 .task:nth-child(3) img {object-position:36% center}
 .task--insulation img {object-position:center 36%}
-.product {display:flex;flex-direction:column;transition:box-shadow .4s}
+.product {position:relative;display:flex;flex-direction:column;transition:box-shadow .4s}
 .product:hover {box-shadow:0 12px 30px -12px #30293b28}
+.product__rating {
+  position:absolute;z-index:2;inset-block-start:10px;inset-inline-end:10px;display:inline-flex;
+  align-items:center;gap:4px;padding:4px 8px;border-radius:20px;background:#fff;color:var(--ink);
+  font-size:12px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums
+}
+.product__rating svg {display:block;width:14px;height:14px;fill:var(--rating-star)}
 .product__image {position:relative;display:grid;justify-items:center;padding:0 12%}
 .product__packshot {
   --packshot-base:85.7%;
