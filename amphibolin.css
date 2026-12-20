@@ -508,6 +508,8 @@ html:not([data-touch-input]) .amp-gallery-track button:focus-visible::after {opa
     @keyframes amp-screen-enter {from {transform:translateX(100%)} to {transform:none}}
     .amp-product-page .mobile-menu[data-dialog-handoff] {animation:none;transition:none}
   }
+  .amp-colour-dialog,.amp-colour-dialog-body {touch-action:pan-y pinch-zoom}
+  .amp-product-page .amp-colour-dialog[data-swipe-drag] {animation:none;transform:translateX(var(--amp-colour-shift,0px))}
 }
 @media (min-width:610px) and (max-width:1024px) and (max-height:500px) and (pointer:coarse) {
   .amp-colour-dialog .amp-tone-filters {grid-template-columns:repeat(12,minmax(0,1fr));max-width:650px}

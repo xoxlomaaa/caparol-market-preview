@@ -245,6 +245,8 @@ buyTintRate.textContent = `${formatPrice(tintPrice)} / ведро`;
 const baseNote = buy.querySelector('[data-amp-base-note]');
 const baseInputs = [...document.querySelectorAll('[name=paint-base],[name=coverage-base]')];
 const colourDialog = document.querySelector('#amp-colour-dialog');
+const mobileColourScreen = matchMedia('(max-width: 850px), (pointer: coarse) and (max-width: 1024px) and (max-height: 500px)');
+const reduceColourMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const colourTrigger = buy.querySelector('[data-amp-colour-open]');
 const coverageColourTrigger = calc('[data-amp-coverage-colour]');
 const coverageShade = calc('[data-amp-coverage-shade]');
@@ -259,6 +261,9 @@ const confirmShade = colourDialog.querySelector('[data-amp-confirm-shade]');
 const clearShade = colourDialog.querySelector('[data-amp-clear-shade]');
 let draftBase;
 let draftShade;
+let returnPoint;
+let colourSwipe;
+let colourSwipeAnimation;
 
 const orderPalette = mountShadePicker(colourDialog.querySelector('[data-amp-order-palette]'), {
   pageSize: 12,
@@ -283,7 +288,11 @@ function renderDraftShade() {
   confirmShade.disabled = !draftShade;
 }
 
-function openColourDialog() {
+function openColourDialog(event) {
+  if (colourDialog.open) return;
+  returnPoint = mobileColourScreen.matches
+    ? { x: window.scrollX, y: window.scrollY, trigger: event.currentTarget }
+    : null;
   draftBase = base;
   draftShade = shade;
   orderPalette.show(draftBase, draftShade?.name);
@@ -294,6 +303,84 @@ function openColourDialog() {
 
 colourTrigger.addEventListener('click', openColourDialog);
 coverageColourTrigger.addEventListener('click', openColourDialog);
+
+function resetColourSwipe() {
+  colourSwipe = null;
+  colourSwipeAnimation?.cancel();
+  colourSwipeAnimation = null;
+  colourDialog.removeAttribute('data-swipe-drag');
+  colourDialog.style.removeProperty('--amp-colour-shift');
+}
+
+function finishColourSwipe(dismiss) {
+  const offset = colourSwipe.offset;
+  colourSwipe = null;
+  if (!offset || reduceColourMotion.matches) {
+    if (dismiss) colourDialog.close();
+    resetColourSwipe();
+    return;
+  }
+  const distance = dismiss ? colourDialog.clientWidth : 0;
+  const animation = colourDialog.animate([
+    { transform: `translateX(${offset}px)` },
+    { transform: `translateX(${distance}px)` }
+  ], { duration: dismiss ? 120 : 160, easing: 'cubic-bezier(.22,.72,.24,1)', fill: 'both' });
+  colourSwipeAnimation = animation;
+  animation.onfinish = () => {
+    if (colourSwipeAnimation !== animation) return;
+    if (dismiss) colourDialog.close();
+    resetColourSwipe();
+  };
+}
+
+colourDialog.addEventListener('pointerdown', event => {
+  if (!mobileColourScreen.matches || event.pointerType !== 'touch' || !event.isPrimary || colourSwipeAnimation) return;
+  if (event.target.closest('input,textarea,select,[contenteditable]')) return;
+  colourSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY, started: event.timeStamp, offset: 0 };
+}, { passive: true });
+
+colourDialog.addEventListener('pointermove', event => {
+  if (event.pointerId !== colourSwipe?.id) return;
+  const right = event.clientX - colourSwipe.x;
+  const vertical = Math.abs(event.clientY - colourSwipe.y);
+  if (!colourSwipe.dragging) {
+    if (Math.max(Math.abs(right), vertical) < 12) return;
+    if (right <= vertical * 1.4) {
+      colourSwipe = null;
+      return;
+    }
+    colourSwipe.dragging = true;
+    colourDialog.setAttribute('data-swipe-drag', '');
+    if (event.isTrusted) colourDialog.setPointerCapture(event.pointerId);
+  }
+  colourSwipe.offset = Math.max(0, right);
+  colourDialog.style.setProperty('--amp-colour-shift', `${colourSwipe.offset}px`);
+}, { passive: true });
+
+colourDialog.addEventListener('pointerup', event => {
+  if (event.pointerId !== colourSwipe?.id) return;
+  if (!colourSwipe.dragging) {
+    colourSwipe = null;
+    return;
+  }
+  const farEnough = colourSwipe.offset >= Math.min(112, colourDialog.clientWidth * .28);
+  const quickSwipe = colourSwipe.offset >= 58 && event.timeStamp - colourSwipe.started < 190;
+  finishColourSwipe(farEnough || quickSwipe);
+}, { passive: true });
+
+colourDialog.addEventListener('pointercancel', event => {
+  if (event.pointerId === colourSwipe?.id) finishColourSwipe(false);
+});
+mobileColourScreen.addEventListener('change', resetColourSwipe);
+colourDialog.addEventListener('close', () => {
+  if (colourDialog.open) return;
+  resetColourSwipe();
+  if (!returnPoint) return;
+  const { x, y, trigger } = returnPoint;
+  returnPoint = null;
+  trigger.focus({ preventScroll: true });
+  if (window.scrollX !== x || window.scrollY !== y) window.scrollTo({ left: x, top: y, behavior: 'instant' });
+});
 
 confirmShade.addEventListener('click', () => {
   if (!draftShade) return;
