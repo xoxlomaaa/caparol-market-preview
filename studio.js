@@ -1,6 +1,4 @@
-(() => {
-  const studio = document.querySelector('[data-studio]');
-  if (!studio) return;
+export function mountStudio(studio, { onApply, showFinishes = true, copyText } = {}) {
   const effects = {matte:'Матовая', gloss:'Глянец', stone:'Камень', metal:'Металлик'};
   // Координаты стен и центры светильников в парных кадрах 1536 × 1024.
   const rooms = {
@@ -42,52 +40,66 @@
   const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[key]}</svg>`;
 
   const find = selector => studio.querySelector(selector);
-  const tintRequest = document.getElementById('tint-request');
-  const tintShade = tintRequest.querySelector('[data-tint-shade]');
-  const tintTexture = tintRequest.querySelector('[data-tint-texture]');
-  const tintProduct = tintRequest.querySelector('#tint-product');
-  const tintMail = tintRequest.querySelector('[data-tint-mail]');
-  const tintDraft = tintRequest.querySelector('.tint-request__draft');
-  const tintStatus = tintRequest.querySelector('[role=status]');
-  const tintMailAddress = tintMail.getAttribute('href');
-  const tintRecipient = tintMailAddress.slice('mailto:'.length);
-
-  function updateTintDraft() {
-    const lines = [
-      'Здравствуйте! Подскажите, пожалуйста, стоимость колеровки.',
-      '',
-      'Оттенок: Caparol ' + tintShade.textContent,
-      'Фактура: ' + tintTexture.textContent
-    ];
-    const product = tintProduct.value.trim();
-    if (product) lines.push('Краска и объём: ' + product);
-    const body = lines.join('\r\n');
-    const subject = encodeURIComponent('Запрос стоимости колеровки');
-    tintDraft.value = body;
-    tintMail.href = tintMailAddress + '?subject=' + subject + '&body=' + encodeURIComponent(body);
-  }
-
-  find('.studio-quote').addEventListener('click', () => {
+  let previewShade;
+  const currentShade = () => {
     const shade = find('[name=shade]:checked');
-    tintShade.textContent = shade.value;
-    tintTexture.textContent = effects[find('[name=texture]:checked').value];
-    tintRequest.style.setProperty('--tint-color', shade.dataset.rgb);
-    tintDraft.hidden = true;
-    tintStatus.textContent = 'Письмо откроется в почтовом приложении.';
-    updateTintDraft();
-  });
-  tintProduct.addEventListener('input', updateTintDraft);
-  tintRequest.querySelector('[data-tint-copy]').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(tintDraft.value);
-      tintStatus.textContent = 'Заявка скопирована. Адрес магазина — ' + tintRecipient + '.';
-    } catch {
-      tintDraft.hidden = false;
-      tintDraft.focus();
-      tintDraft.select();
-      tintStatus.textContent = 'Текст выделен для копирования. Адрес магазина — ' + tintRecipient + '.';
+    return previewShade || { name: shade.value, rgb: shade.dataset.rgb };
+  };
+  const apply = find('[data-studio-apply]');
+  const quote = find('.studio-quote');
+  if (onApply) {
+    quote.hidden = true;
+    apply.hidden = false;
+    apply.addEventListener('click', () => onApply(currentShade()));
+  } else {
+    const tintRequest = document.getElementById('tint-request');
+    const tintShade = tintRequest.querySelector('[data-tint-shade]');
+    const tintTexture = tintRequest.querySelector('[data-tint-texture]');
+    const tintProduct = tintRequest.querySelector('#tint-product');
+    const tintMail = tintRequest.querySelector('[data-tint-mail]');
+    const tintDraft = tintRequest.querySelector('.tint-request__draft');
+    const tintStatus = tintRequest.querySelector('[role=status]');
+    const tintMailAddress = tintMail.getAttribute('href');
+    const tintRecipient = tintMailAddress.slice('mailto:'.length);
+
+    function updateTintDraft() {
+      const lines = [
+        'Здравствуйте! Подскажите, пожалуйста, стоимость колеровки.',
+        '',
+        'Оттенок: Caparol ' + tintShade.textContent,
+        'Фактура: ' + tintTexture.textContent
+      ];
+      const product = tintProduct.value.trim();
+      if (product) lines.push('Краска и объём: ' + product);
+      const body = lines.join('\r\n');
+      const subject = encodeURIComponent('Запрос стоимости колеровки');
+      tintDraft.value = body;
+      tintMail.href = tintMailAddress + '?subject=' + subject + '&body=' + encodeURIComponent(body);
     }
-  });
+
+    find('.studio-quote').addEventListener('click', () => {
+      const shade = find('[name=shade]:checked');
+      tintShade.textContent = shade.value;
+      tintTexture.textContent = effects[find('[name=texture]:checked').value];
+      tintRequest.style.setProperty('--tint-color', shade.dataset.rgb);
+      tintDraft.hidden = true;
+      tintStatus.textContent = 'Письмо откроется в почтовом приложении.';
+      updateTintDraft();
+    });
+    tintProduct.addEventListener('input', updateTintDraft);
+    tintRequest.querySelector('[data-tint-copy]').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(tintDraft.value);
+        tintStatus.textContent = 'Заявка скопирована. Адрес магазина — ' + tintRecipient + '.';
+      } catch {
+        tintDraft.hidden = false;
+        tintDraft.focus();
+        tintDraft.select();
+        tintStatus.textContent = 'Текст выделен для копирования. Адрес магазина — ' + tintRecipient + '.';
+      }
+    });
+  }
+  find('.finishes').hidden = !showFinishes;
 
   const scene = find('.studio-scene');
   const initialImage = scene.querySelector('img');
@@ -338,19 +350,21 @@
   }
   async function paint() {
     const token=++version;
-    const color=find('[name=shade]:checked');
+    const colorInput=find('[name=shade]:checked');
+    const color=currentShade();
     const textureChoice=find('[name=texture]:checked');
     const lightChoice=find('[name=lighting]:checked');
     const roomChoice=find('[name=room]:checked');
     const profile=rooms[roomChoice.value];
     const effect=textureChoice.value, light=lightChoice.value;
-    const settings={effect,light,night:light==='night',rgb:color.dataset.rgb};
-    if (colorName.textContent!==color.value) {
-      colorName.textContent=color.value;
+    const settings={effect,light,night:light==='night',rgb:color.rgb};
+    if (colorName.textContent!==color.name) {
+      colorName.textContent=color.name;
       studio.style.setProperty('--tone',settings.rgb);
     }
     if (!sceneError.hidden) sceneError.hidden=true;
-    if (base.hidden && roomChoice.defaultChecked && color.defaultChecked && lightChoice.defaultChecked && textureChoice.defaultChecked) {
+    const bakedShade = colorInput.defaultChecked && color.name === colorInput.value && color.rgb === colorInput.dataset.rgb;
+    if (base.hidden && roomChoice.defaultChecked && bakedShade && lightChoice.defaultChecked && textureChoice.defaultChecked) {
       if (scene.getAttribute('aria-busy')==='true') scene.setAttribute('aria-busy','false');
       return;
     }
@@ -373,7 +387,7 @@
       base.hidden=false;
       renderedRoom=profile;
       updateSamples(settings,map);
-      scene.setAttribute('aria-label',`${roomChoice.dataset.roomName}. Цвет стены ${color.value}. ${effects[effect]}. ${settings.night?'Свет лампы 3000 К':'Дневной свет'}`);
+      scene.setAttribute('aria-label',`${roomChoice.dataset.roomName}. Цвет стены ${color.name}. ${effects[effect]}. ${settings.night?'Свет лампы 3000 К':'Дневной свет'}`);
       if(crossfade)
         fade.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out'});
     } catch {
@@ -385,7 +399,7 @@
   sceneError.querySelector('button').addEventListener('click',paint);
   studio.addEventListener('change',paint);
   window.addEventListener('pageshow',paint);
-  document.addEventListener('click',event=>{
+  if (!onApply) document.addEventListener('click',event=>{
     const link=event.target.closest('[data-texture-link]');
     if(!link) return;
     const id=link.dataset.textureLink;
@@ -402,17 +416,28 @@
   });
   let timer;
   const copy=find('.studio-copy');
+  const copyStatus=find('.studio-name [role=status]');
+  if (copyText) {
+    copy.title='Скопировать оттенок и базу';
+    copy.setAttribute('aria-label',copy.title);
+  }
   copy.addEventListener('click',async()=>{
-    const name=find('[data-color-name]');
     try {
-      await navigator.clipboard.writeText('Caparol '+name.textContent);
+      await navigator.clipboard.writeText(copyText ? copyText(currentShade()) : 'Caparol '+colorName.textContent);
       copy.innerHTML=icon('tick');
-      find('[role=status]').textContent='Название скопировано';
+      copyStatus.textContent=copyText ? 'Оттенок и база скопированы' : 'Название скопировано';
       clearTimeout(timer);
-      timer=setTimeout(()=>{copy.innerHTML=icon('copy');find('[role=status]').textContent=''},1700);
+      timer=setTimeout(()=>{copy.innerHTML=icon('copy');copyStatus.textContent=''},1700);
     } catch {
-      window.getSelection().selectAllChildren(name);
-      find('[role=status]').textContent='Название выделено для копирования';
+      window.getSelection()?.selectAllChildren(copyText ? colorName.parentElement : colorName);
+      copyStatus.textContent=copyText ? 'Оттенок и база выделены для копирования' : 'Название выделено для копирования';
     }
   });
-})();
+  return function setPreviewShade(shade) {
+    previewShade = shade;
+    paint();
+  };
+}
+
+const homeStudio = document.querySelector('main > [data-studio]');
+if (homeStudio) mountStudio(homeStudio);

@@ -18,10 +18,10 @@
   <link rel="preload" as="image" href="assets/surface-roller.webp" fetchpriority="low">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/onest-cyrillic.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/onest-latin.woff2">
-  <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="studio.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="studio.css?v=4">
   <script src="home.js" defer></script>
-  <script src="studio.js?v=2" defer></script>
+  <script src="studio.js?v=4" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
@@ -216,6 +216,7 @@
           <div class="studio-request">
             <p class="studio-note">Экран передаёт цвет и блеск приблизительно. Проверьте выкрас дома при дневном и вечернем свете.</p>
             <button type="button" class="button button--accent studio-quote" data-open="tint-request" aria-haspopup="dialog" aria-controls="tint-request">Узнать стоимость колеровки</button>
+          <button type="button" class="button button--accent studio-apply" data-studio-apply hidden>Применить оттенок</button>
           </div>
         </div>
       </div>
@@ -583,6 +584,7 @@
         <h3 id="mobile-menu-catalog">Каталог</h3>
         <a href="https://caparol-market.ru/catalog/">Весь каталог</a>
         <a href="#tasks">Выбрать по задаче</a>
+        <a href="./amphibolin.html">Caparol Amphibolin</a>
       </nav>
       <nav class="mobile-menu__group mobile-menu__group--primary" aria-labelledby="mobile-menu-contacts">
         <h3 id="mobile-menu-contacts">Контакты</h3>

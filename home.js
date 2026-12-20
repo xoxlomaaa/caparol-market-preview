@@ -1,99 +1,103 @@
-const gallery = document.querySelector('[data-showcase]');
-const controls = gallery.querySelector('[data-controls]');
-const stage = gallery.querySelector('[data-stage]');
-const slideStatus = gallery.querySelector('[data-slide-status]');
-const slides = Array.from(gallery.querySelectorAll('[data-slide]'));
-const topics = Array.from(controls.querySelectorAll('[data-select]'));
-const compactShowcase = matchMedia('(max-width: 700px)');
-let slideIndex = 0;
-let requestId = 0;
-const resources = new Map();
-slides[0].classList.add('loaded');
-function prepareSlide(index) {
-  if (resources.has(index)) return resources.get(index);
-  const slide = slides[index];
-  slide.classList.add('loaded');
-  const images = [...slide.querySelectorAll('[data-src]')];
-  for (const img of images) {
-    if (img.dataset.srcset) {
-      img.sizes = img.dataset.sizes;
-      img.srcset = img.dataset.srcset;
+function initShowcase(gallery) {
+  const controls = gallery.querySelector('[data-controls]');
+  const stage = gallery.querySelector('[data-stage]');
+  const slideStatus = gallery.querySelector('[data-slide-status]');
+  const slides = Array.from(gallery.querySelectorAll('[data-slide]'));
+  const topics = Array.from(controls.querySelectorAll('[data-select]'));
+  const compactShowcase = matchMedia('(max-width: 700px)');
+  let slideIndex = 0;
+  let requestId = 0;
+  const resources = new Map();
+  slides[0].classList.add('loaded');
+  function prepareSlide(index) {
+    if (resources.has(index)) return resources.get(index);
+    const slide = slides[index];
+    slide.classList.add('loaded');
+    const images = [...slide.querySelectorAll('[data-src]')];
+    for (const img of images) {
+      if (img.dataset.srcset) {
+        img.sizes = img.dataset.sizes;
+        img.srcset = img.dataset.srcset;
+      }
+      img.src = img.dataset.src;
     }
-    img.src = img.dataset.src;
+    const ready = Promise.allSettled(images.map(img => img.decode()));
+    resources.set(index, ready);
+    return ready;
   }
-  const ready = Promise.allSettled(images.map(img => img.decode()));
-  resources.set(index, ready);
-  return ready;
-}
-topics.forEach((button,i) => {
-  for (const type of ['pointerenter','focus','touchstart']) {
-    button.addEventListener(type, () => prepareSlide(i), {passive:true,once:true});
-  }
-});
-// Keep the text and buttons on a common baseline, including after a font swap.
-const captions = slides.map(slide=>slide.querySelector('.hero__copy p'));
-function alignCaptions() {
-  gallery.style.removeProperty('--caption-height');
-  gallery.style.setProperty('--caption-height',Math.max(...captions.map(c=>c.getBoundingClientRect().height))+'px');
-}
-new ResizeObserver(alignCaptions).observe(gallery);
-document.fonts.ready.then(alignCaptions);
-function selectTopic(index) {
-  topics.forEach((topic, position) => topic.setAttribute('aria-pressed', String(position === index)));
-}
-async function showSlide(index) {
-  const ticket = ++requestId;
-  const useCompactLayout = compactShowcase.matches;
-  slideIndex = (index + slides.length) % slides.length;
-  if (useCompactLayout) {
-    selectTopic(slideIndex);
-    stage.setAttribute('aria-busy', 'true');
-    slideStatus.textContent = 'Загружается слайд «' + topics[slideIndex].textContent + '».';
-  }
-  const images = await prepareSlide(slideIndex);
-  if (ticket !== requestId) return;
-  stage.removeAttribute('aria-busy');
-  if (images.some(image => image.status === 'rejected')) {
-    resources.delete(slideIndex);
-    slideIndex = slides.findIndex(slide => !slide.inert);
-    selectTopic(slideIndex);
-    slideStatus.textContent = 'Не удалось загрузить слайд. Попробуйте ещё раз.';
-    return;
-  }
-  slides.forEach((slide, position) => {
-    const active = position === slideIndex;
-    slide.inert = !active;
-    slide.setAttribute('aria-hidden', String(!active));
+  topics.forEach((button,i) => {
+    for (const type of ['pointerenter','focus','touchstart']) {
+      button.addEventListener(type, () => prepareSlide(i), {passive:true,once:true});
+    }
   });
-  selectTopic(slideIndex);
-  slideStatus.textContent = 'Слайд ' + (slideIndex + 1) + ' из ' + slides.length + '. ' + topics[slideIndex].textContent;
-}
-controls.hidden = false;
-controls.addEventListener('click', event => {
-  const choice = event.target.closest('[data-select]');
-  if (choice) showSlide(Number(choice.dataset.select));
-});
-controls.addEventListener('keydown', event => {
-  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-  if (!step) return;
-  event.preventDefault();
-  showSlide(slideIndex + step);
-  topics[slideIndex].focus({ preventScroll: true });
-});
-let swipeStart = null;
-stage.addEventListener('pointerdown', event => {
-  if (event.pointerType === 'touch' && event.isPrimary) {
-    swipeStart = { x: event.clientX, y: event.clientY };
+  // Keep the text and buttons on a common baseline, including after a font swap.
+  const captions = slides.map(slide=>slide.querySelector('.hero__copy p'));
+  function alignCaptions() {
+    gallery.style.removeProperty('--caption-height');
+    gallery.style.setProperty('--caption-height',Math.max(...captions.map(c=>c.getBoundingClientRect().height))+'px');
   }
-});
-stage.addEventListener('pointerup', event => {
-  if (!swipeStart || event.pointerType !== 'touch' || !event.isPrimary) return;
-  const dx = event.clientX - swipeStart.x;
-  const dy = event.clientY - swipeStart.y;
-  swipeStart = null;
-  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) showSlide(slideIndex + (dx < 0 ? 1 : -1));
-});
-stage.addEventListener('pointercancel', () => { swipeStart = null; });
+  new ResizeObserver(alignCaptions).observe(gallery);
+  document.fonts.ready.then(alignCaptions);
+  function selectTopic(index) {
+    topics.forEach((topic, position) => topic.setAttribute('aria-pressed', String(position === index)));
+  }
+  async function showSlide(index) {
+    const ticket = ++requestId;
+    const useCompactLayout = compactShowcase.matches;
+    slideIndex = (index + slides.length) % slides.length;
+    if (useCompactLayout) {
+      selectTopic(slideIndex);
+      stage.setAttribute('aria-busy', 'true');
+      slideStatus.textContent = 'Загружается слайд «' + topics[slideIndex].textContent + '».';
+    }
+    const images = await prepareSlide(slideIndex);
+    if (ticket !== requestId) return;
+    stage.removeAttribute('aria-busy');
+    if (images.some(image => image.status === 'rejected')) {
+      resources.delete(slideIndex);
+      slideIndex = slides.findIndex(slide => !slide.inert);
+      selectTopic(slideIndex);
+      slideStatus.textContent = 'Не удалось загрузить слайд. Попробуйте ещё раз.';
+      return;
+    }
+    slides.forEach((slide, position) => {
+      const active = position === slideIndex;
+      slide.inert = !active;
+      slide.setAttribute('aria-hidden', String(!active));
+    });
+    selectTopic(slideIndex);
+    slideStatus.textContent = 'Слайд ' + (slideIndex + 1) + ' из ' + slides.length + '. ' + topics[slideIndex].textContent;
+  }
+  controls.hidden = false;
+  controls.addEventListener('click', event => {
+    const choice = event.target.closest('[data-select]');
+    if (choice) showSlide(Number(choice.dataset.select));
+  });
+  controls.addEventListener('keydown', event => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    showSlide(slideIndex + step);
+    topics[slideIndex].focus({ preventScroll: true });
+  });
+  let swipeStart = null;
+  stage.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' && event.isPrimary) {
+      swipeStart = { x: event.clientX, y: event.clientY };
+    }
+  });
+  stage.addEventListener('pointerup', event => {
+    if (!swipeStart || event.pointerType !== 'touch' || !event.isPrimary) return;
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) showSlide(slideIndex + (dx < 0 ? 1 : -1));
+  });
+  stage.addEventListener('pointercancel', () => { swipeStart = null; });
+}
+
+const gallery = document.querySelector('[data-showcase]');
+if (gallery) initShowcase(gallery);
 
 const reviewsToggle = document.querySelector('[data-reviews-toggle]');
 if (reviewsToggle) {
@@ -125,6 +129,9 @@ const terms = [
   })),
   ...Array.from(document.querySelectorAll('#catalog nav a'), link => ({ link, text: '' }))
 ];
+const amphibolinLink = document.createElement('a');
+amphibolinLink.href = './amphibolin.html';
+amphibolinLink.textContent = 'Caparol Amphibolin';
 let current = -1;
 function hideMatches() {
   current = -1;
@@ -139,6 +146,12 @@ function showMatches() {
     .replace(/капасилан|капа силан/,'capasilan').replace(/индеко/,'indeko')
     .replace(/самтекс|замтекс/,'samtex').replace(/премиум\s*клин/,'premiumclean');
   const matches = terms.filter(({ link, text }) => (link.textContent + ' ' + text).toLowerCase().includes(q));
+  if (q && 'amphibolin амфиболин'.includes(q)) {
+    const img = document.createElement('img');
+    img.src = 'assets/product-amphibolin-thumb.webp';
+    img.alt = '';
+    matches.unshift({ link: amphibolinLink, img });
+  }
   matches.slice(0, 4).forEach(({link, img}, index) => {
     const option = link.cloneNode(true);
     option.setAttribute('role', 'option');

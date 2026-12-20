@@ -17,6 +17,8 @@
   --muted:#646269;
   --line:#e6e4e6;
   --accent:#990066;
+  --selection-width:1.5px;
+  --focus-width:2px;
   --warm:#f6f5f4;
   --radius:22px;
   --gutter:max(5vw, (100% - 1360px)/2);
@@ -33,10 +35,10 @@ button {cursor:pointer;background:none;border:0;padding:0}
 h1,h2,h3,p,figure,blockquote {margin:0}
 a,button,input,summary {-webkit-tap-highlight-color:transparent}
 a,button {transition:color .22s,background-color .22s,box-shadow .22s,transform .35s var(--ease)}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {outline:var(--focus-width) solid var(--accent);outline-offset:3px}
 .wrap {width:calc(100% - var(--gutter) * 2);margin-inline:auto}
-.skip {position:fixed;z-index:10;top:12px;left:12px;padding:10px 18px;background:white;transform:translateY(-160%)}
-.skip:focus {transform:none}
+.skip {position:fixed;z-index:10;top:12px;left:12px;padding:10px 18px;background:white;transform:translateY(-160%);clip-path:inset(50%)}
+.skip:focus {transform:none;clip-path:none}
 .sr-only,.symbols {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .icon {display:block;flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .button {min-height:48px;border-radius:100px;display:inline-flex;width:fit-content;justify-content:center;align-items:center;gap:10px;padding:12px 24px;text-align:center;font-size:15px;font-weight:650;line-height:1.25}
@@ -77,7 +79,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {
 .search {background:#f5f4f5;border-radius:80px;min-width:0;flex:1;position:relative;transition:box-shadow .2s}
 .search input {width:0;min-width:0;flex:1;border:0;outline:none;background:transparent;padding:10px 0 10px 19px;font-size:14px}
 .search input::placeholder {color:#6c6970;opacity:1}
-.search:focus-within {box-shadow:0 0 0 2px var(--accent);background:white}
+.search:focus-within {box-shadow:0 0 0 var(--focus-width) var(--accent);background:white}
 .search button,.icon-link {display:grid;place-items:center;border-radius:50%;width:44px;height:44px;color:var(--ink)}
 .search button {height:48px;width:48px;color:var(--accent)}
 .icon-link:hover,.search button:hover {background:#f6eaf2;color:var(--accent)}
@@ -173,7 +175,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {
 .topics button:nth-child(3) i {background:var(--palazzo)}
 .topics button:nth-child(4) i {background:var(--venato)}
 .topics button:hover {background:#f7f6f5}
-.topics button[aria-pressed="true"] {background:var(--warm);color:var(--ink);box-shadow:inset 0 0 0 1.5px #333136}
+.topics button[aria-pressed="true"] {background:var(--warm);color:var(--ink);box-shadow:inset 0 0 0 var(--selection-width) var(--accent)}
 .showcase + .section {margin-top:clamp(44px,4.6vw,72px)}
 
 .task-grid,.product-grid,.feedback__grid,.services {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}

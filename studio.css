@@ -8,10 +8,10 @@
 .studio-scene :is(canvas,img) { object-fit:cover; object-position:64% center }
 .studio-scene canvas+canvas { opacity:0 }
 .studio fieldset { margin:0; padding:0; border:none; min-width:0 }
-.studio label { display:block; cursor:pointer; position:relative }
-.studio input:focus-visible+span { outline:3px solid var(--accent); outline-offset:3px }
-.studio svg { width:20px; height:20px; flex:none }
-.studio button:where(:not(.button)) { display:grid; place-items:center; border:0; border-radius:50%; background:white; color:var(--ink); width:44px; height:44px; padding:0; transition:color .25s,background .25s }
+.studio fieldset label { display:block; cursor:pointer; position:relative }
+.studio input:focus-visible+span { outline:var(--focus-width) solid var(--accent); outline-offset:3px }
+.studio :where(.studio-toolbar,.studio-copy) svg { width:20px; height:20px; flex:none }
+.studio button:where(.studio-zoom,.studio-copy,.studio-error button) { display:grid; place-items:center; border:0; border-radius:50%; background:white; color:var(--ink); width:44px; height:44px; padding:0; transition:color .25s,background .25s }
 .studio-toolbar { display:flex; align-items:center; justify-content:space-between; position:absolute; inset:auto clamp(16px,2vw,32px) clamp(16px,2vw,32px) }
 .studio .lights { display:flex; align-items:center; gap:2px; padding:4px; background:white; border-radius:40px; box-shadow:0 3px 18px #28170920 }
 .lights span { display:flex; gap:7px; align-items:center; padding:0 15px; min-height:38px; border-radius:40px; font-size:14px; font-weight:550; transition:background .25s,color .25s }
@@ -22,7 +22,7 @@
 .room-options span { display:grid; gap:7px; text-align:center; font-size:clamp(13px,1vw,15px); font-weight:550; line-height:1.25; color:var(--muted); transition:color .25s }
 .room-options :is(canvas,img):not([hidden]) { display:block; width:100%; height:auto; aspect-ratio:3/2; background:#e3ded9; border-radius:11px; transition:box-shadow .22s,transform .22s }
 .room-options input:checked+span { color:var(--accent); font-weight:680 }
-.room-options input:checked+span :is(canvas,img) { box-shadow:0 0 0 2px var(--warm),0 0 0 4px var(--accent) }
+.room-options input:checked+span :is(canvas,img) { box-shadow:0 0 0 var(--selection-width) var(--accent) }
 .studio .room-options input:focus-visible+span { outline-color:var(--ink); border-radius:10px; outline-offset:6px }
 .studio-error { position:absolute; inset:0; background:var(--warm); padding:8%; z-index:2 }
 .studio .studio-error button { margin-top:12px; border-radius:40px; width:auto; padding-inline:18px; color:white; background:var(--accent) }
@@ -36,11 +36,11 @@
 .studio-copy { flex:none; box-shadow:0 1px 4px #2500180b }
 .studio .tones { display:grid; grid-template-columns:repeat(6,1fr); gap:clamp(9px,.85vw,14px) }
 .tones span { display:block; background:var(--swatch); border-radius:50%; aspect-ratio:1; box-shadow:inset 0 0 0 1px #0000000e; transition:transform .22s ease,box-shadow .22s }
-.tones input:checked+span { box-shadow:0 0 0 3px var(--warm),0 0 0 5px var(--ink) }
+.tones input:checked+span { box-shadow:0 0 0 1px var(--warm),0 0 0 calc(1px + var(--selection-width)) var(--accent) }
 .finishes legend { padding:0; font-size:17px; font-weight:620; margin-bottom:12px }
 .finishes { display:grid; grid-template-columns:1fr 1fr; gap:9px }
 .finishes span { border-radius:14px; background:white; display:flex; gap:10px; align-items:center; padding:9px 11px; font-weight:520; font-size:15px; transition:box-shadow .24s; box-shadow:inset 0 0 0 1px var(--line) }
-.finishes input:checked+span { box-shadow:inset 0 0 0 2px var(--accent); color:var(--accent) }
+.finishes input:checked+span { box-shadow:inset 0 0 0 var(--selection-width) var(--accent); color:var(--accent) }
 .finishes i { display:block; height:32px; width:32px; border-radius:8px; background-color:var(--tone,#56766f); background-size:cover; transition:background-color .32s; overflow:hidden; box-shadow:inset 0 0 0 1px #0001 }
 .fx-gloss { background-image:linear-gradient(124deg,transparent 28%,#fffb 44%,#fff2 45%,#fff8 53%,transparent 58%) }
 .fx-stone { background-image:url("assets/grain-3-chip.webp"); background-size:160px!important; background-blend-mode:hard-light }
@@ -48,6 +48,7 @@
 .studio-note { font-size:13px; line-height:1.5; color:var(--muted) }
 .studio-request { display:grid; gap:12px; grid-column:1/-1 }
 .studio-request .button { max-width:100% }
+.studio-request .button[hidden] { display:none }
 
 .tint-request,.studio-quote { --tint-ease:cubic-bezier(.23,1,.32,1) }
 .tint-request[open] { animation:tint-enter .23s var(--tint-ease) }
@@ -97,7 +98,7 @@
 .tint-request :is(.button,.dialog__close button),.studio-quote {
   transition:background-color .18s ease,color .18s ease,transform .16s var(--tint-ease)
 }
-.tint-request :is(.button,.dialog__close button):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.tint-request :is(.button,.dialog__close button):focus-visible {outline:var(--focus-width) solid var(--accent);outline-offset:2px}
 .tint-request .button--accent:hover,.studio-quote:hover {box-shadow:none}
 .tint-request :is(.button,.dialog__close button):active {transform:scale(.97)}
 .tint-request .dialog__close button {display:grid;place-items:center;width:44px;height:44px}
@@ -117,9 +118,9 @@
   .studio-tools input, .studio-tools button { scroll-margin-block-start:min(47svh,64vw) }
 }
 @media(hover:hover){
-  .studio button:where(:not(.button)):hover { background:var(--accent); color:white }
+  .studio button:where(.studio-zoom,.studio-copy,.studio-error button):hover { background:var(--accent); color:white }
   .tones label:hover span { transform:scale(1.07) }
-  .finishes label:hover span { box-shadow:inset 0 0 0 1px var(--accent) }
+  .finishes label:hover input:not(:checked)+span { box-shadow:inset 0 0 0 1px var(--accent) }
   .lights label:hover input:not(:checked)+span { background:var(--warm) }
 }
 @media(max-width:1080px){
@@ -141,8 +142,8 @@
   .room-options span { font-size:clamp(11px,3vw,14px) }
   .studio-toolbar { inset:auto 12px 12px }
   .lights span { padding:0 11px; min-height:34px; font-size:13px; gap:5px }
-  .studio svg { width:18px; height:18px }
-  .studio button:where(:not(.button)) { width:42px; height:42px }
+  .studio :where(.studio-toolbar,.studio-copy) svg { width:18px; height:18px }
+  .studio button:where(.studio-zoom,.studio-copy,.studio-error button) { width:42px; height:42px }
   .studio-name p,.studio-note { font-size:12px }
   .finishes span { font-size:14px; padding:8px; gap:7px }
   .studio .tones { gap:12px }
