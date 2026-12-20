@@ -334,6 +334,7 @@ html:not([data-touch-input]) .amp-gallery-track button:focus-visible::after {opa
 .amp-documents .button {min-height:44px}
 .amp-cart-lines {padding:0;margin:15px 0;list-style:none}
 .amp-cart-lines li {display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.amp-cart-line-row {display:contents}
 .amp-cart-tint-line {display:block;margin-top:3px}
 .amp-cart-lines button {font-size:13px;color:var(--accent);text-align:right;min-height:30px}
 .amp-cart-total {font-size:19px;font-weight:650;margin:12px 0}
@@ -402,6 +403,8 @@ html:not([data-touch-input]) .amp-gallery-track button:focus-visible::after {opa
   .amp-reviews-summary {grid-template-columns:minmax(0,1fr) auto;align-items:center}
   .amp-reviews-summary .amp-review-feedback {grid-column:1/-1}
   .amp-calc {grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"settings" "result" "hint";row-gap:16px}
+  .amp-calc-totals div {display:flex;flex-wrap:wrap}
+  .amp-calc-totals dd {margin-inline-start:auto}
   .amp-benefits {grid-template-columns:1fr;gap:9px}
 }
 @media (max-width:700px) {
@@ -492,12 +495,17 @@ html:not([data-touch-input]) .amp-gallery-track button:focus-visible::after {opa
     box-shadow:0 0 0 2px #f7f5f4,0 0 0 calc(2px + var(--selection-width)) var(--accent)
   }
   .amp-product-page #preview-cart[open] {
-    display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0;overflow:hidden
+    display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:100vw;padding:0;overflow:hidden
   }
   #preview-cart .amp-screen-head {margin:0}
   .amp-cart-body {overflow:auto;overscroll-behavior:contain;padding:16px var(--screen-right) 16px var(--screen-left)}
   .amp-cart-body .amp-cart-lines {margin:0}
   .amp-cart-lines:empty {display:none}
+  .amp-cart-lines li {grid-template-columns:minmax(0,1fr)}
+  .amp-cart-line-row {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+  .amp-cart-line-row > :first-child {flex:1 1 9em}
+  .amp-cart-line-row > :last-child {margin-inline-start:auto}
+  .amp-cart-line-row > :is(span,small),.amp-cart-tint-line,.amp-cart-foot {overflow-wrap:normal}
   .amp-cart-lines button {min-height:44px}
   .amp-cart-foot {padding:12px var(--screen-right) var(--screen-bottom) var(--screen-left);border-top:1px solid var(--line)}
   .amp-cart-foot .amp-cart-total {margin:4px 0 12px}

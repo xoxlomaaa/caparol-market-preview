@@ -756,6 +756,8 @@ function renderBasket() {
     tintSubtotal += lineTint;
     items += count;
     const line = document.createElement('li');
+    const mainRow = document.createElement('div');
+    const actionsRow = document.createElement('div');
     const detail = document.createElement('div');
     const label = document.createElement('strong');
     const amount = document.createElement('span');
@@ -794,7 +796,11 @@ function renderBasket() {
     }
     if (tint) description.push(tint.name);
     remove.setAttribute('aria-label', `Убрать ${description.join(', ')}`);
-    line.append(detail, amount, amountPrice, remove);
+    mainRow.className = 'amp-cart-line-row';
+    mainRow.append(detail, amount);
+    actionsRow.className = 'amp-cart-line-row';
+    actionsRow.append(amountPrice, remove);
+    line.append(mainRow, actionsRow);
     list.append(line);
   }
   empty.hidden = items > 0;
